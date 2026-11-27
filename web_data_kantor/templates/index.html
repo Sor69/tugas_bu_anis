@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Data Karyawan - Sistem Informasi Kantor</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <header class="header">
+            <div>
+                <h1>Data Karyawan</h1>
+                <p>Sistem Informasi Data Karyawan Kantor</p>
+            </div>
+        </header>
+
+        <section class="dashboard">
+            <div class="card">
+                <span>Total Karyawan</span>
+                <h2>{{ total_karyawan }}</h2>
+                <p>Data karyawan tersimpan</p>
+            </div>
+        </section>
+
+        <section class="content">
+
+            <div class="content-header">
+                <div>
+                    <h2>Daftar Karyawan</h2>
+                    <p>Kelola data karyawan melalui halaman ini.</p>
+                </div>
+
+                <a href="{{ url_for('tambah') }}" class="btn btn-primary">
+                    + Tambah Karyawan
+                </a>
+            </div>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert {{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form action="{{ url_for('index') }}" method="GET"
+                  class="search-form">
+
+                <input
+                    type="text"
+                    name="keyword"
+                    placeholder="Cari nama atau jabatan..."
+                    value="{{ keyword }}"
+                >
+
+                <button type="submit" class="btn btn-primary">
+                    Cari
+                </button>
+
+                {% if keyword %}
+                    <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                        Reset
+                    </a>
+                {% endif %}
+
+            </form>
+
+            <div class="table-wrapper">
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Nama</th>
+                            <th>Jabatan</th>
+                            <th>Gaji</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for item in karyawan %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ item.nama }}</td>
+                            <td>{{ item.jabatan }}</td>
+                            <td>Rp {{ "{:,.0f}".format(item.gaji|float).replace(",", ".") }}</td>
+
+                            <td>
+                                <div class="action-buttons">
+
+                                    <a
+                                        href="{{ url_for('edit', id=item.id) }}"
+                                        class="btn btn-edit">
+                                        Edit
+                                    </a>
+
+                                    <form
+                                        action="{{ url_for('hapus', id=item.id) }}"
+                                        method="POST"
+                                        onsubmit="return confirm('Yakin ingin menghapus data karyawan ini?');">
+
+                                        <button
+                                            type="submit"
+                                            class="btn btn-delete">
+                                            Hapus
+                                        </button>
+
+                                    </form>
+
+                                </div>
+                            </td>
+                        </tr>
+
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="empty">
+                                {% if keyword %}
+                                    Data karyawan tidak ditemukan.
+                                {% else %}
+                                    Belum ada data karyawan.
+                                    Silakan tambahkan data terlebih dahulu.
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+            </div>
+
+            <p class="total-info">
+                Menampilkan {{ karyawan|length }} data karyawan pada halaman ini.
+            </p>
+
+        </section>
+
+        <footer>
+            <p>&copy; 2026 Sistem Informasi Data Karyawan</p>
+        </footer>
+
+    </div>
+
+</body>
+</html>
